@@ -151,6 +151,7 @@ def symbol_opts():
         "//litert:debug": [],
         "//litert:macos": [],
         "//litert:ios": [],
+        "//litert:windows": [],
         "//conditions:default": [
             # Omit symbol table, for all non debug builds
             "-Wl,-s",
@@ -164,6 +165,7 @@ def export_lrt_only_script():
         "//litert:chromiumos": [_EXPORT_LRT_ONLY_SCRIPT_LINUX],
         "//litert:macos": [_EXPORT_LRT_ONLY_SCRIPT_DARWIN],
         "//litert:ios": [_EXPORT_LRT_ONLY_SCRIPT_DARWIN],
+        "//litert:windows": [],
         "//conditions:default": [],
     })
 
@@ -180,6 +182,7 @@ def export_lrt_only_linkopt():
         "//litert:chromiumos": [_EXPORT_LRT_ONLY_LINKOPT_LINUX],
         "//litert:macos": [_EXPORT_LRT_ONLY_LINKOPT_DARWIN],
         "//litert:ios": [_EXPORT_LRT_ONLY_LINKOPT_DARWIN],
+        "//litert:windows": [],
         "//conditions:default": [],
     }) + symbol_opts()
 
@@ -202,6 +205,7 @@ def export_lrt_runtime_only_script():
         "//litert:chromiumos": [_EXPORT_LRT_RUNTIME_ONLY_SCRIPT_LINUX],
         "//litert:macos": [_EXPORT_LRT_RUNTIME_ONLY_SCRIPT_DARWIN],
         "//litert:ios": [_EXPORT_LRT_RUNTIME_ONLY_SCRIPT_DARWIN],
+        "//litert:windows": [],
         "//conditions:default": [],
     })
 
@@ -212,6 +216,7 @@ def export_lrt_runtime_only_linkopt():
         "//litert:chromiumos": _EXPORT_LRT_COMMON_LINKOPTS_LINUX + [_EXPORT_LRT_RUNTIME_ONLY_LINKOPT_LINUX],
         "//litert:macos": [_EXPORT_LRT_RUNTIME_ONLY_LINKOPT_DARWIN],
         "//litert:ios": [_EXPORT_LRT_RUNTIME_ONLY_LINKOPT_DARWIN],
+        "//litert:windows": [],
         "//conditions:default": [],
     }) + symbol_opts()
 
@@ -227,6 +232,7 @@ def export_lrt_tflite_runtime_script():
         "//litert:chromiumos": [_EXPORT_LRT_TFLITE_RUNTIME_SCRIPT_LINUX],
         "//litert:macos": [_EXPORT_LRT_TFLITE_RUNTIME_SCRIPT_DARWIN],
         "//litert:ios": [_EXPORT_LRT_TFLITE_RUNTIME_SCRIPT_DARWIN],
+        "//litert:windows": [],
         "//conditions:default": [],
     })
 
@@ -237,6 +243,7 @@ def export_lrt_tflite_runtime_linkopt():
         "//litert:chromiumos": _EXPORT_LRT_COMMON_LINKOPTS_LINUX + [_EXPORT_LRT_TFLITE_RUNTIME_LINKOPT_LINUX],
         "//litert:macos": [_EXPORT_LRT_TFLITE_RUNTIME_LINKOPT_DARWIN],
         "//litert:ios": [_EXPORT_LRT_TFLITE_RUNTIME_LINKOPT_DARWIN],
+        "//litert:windows": [],
         "//conditions:default": [],
     }) + symbol_opts()
 
@@ -252,6 +259,7 @@ def gpu_accelerator_exported_symbols_script():
         "//litert:chromiumos": [_GPU_ACCELERATOR_EXPORTED_SYMBOLS_SCRIPT_LINUX],
         "//litert:macos": [_GPU_ACCELERATOR_EXPORTED_SYMBOLS_SCRIPT_DARWIN],
         "//litert:ios": [_GPU_ACCELERATOR_EXPORTED_SYMBOLS_SCRIPT_DARWIN],
+        "//litert:windows": [],
         "//conditions:default": [],
     })
 
@@ -262,6 +270,7 @@ def gpu_accelerator_exported_symbols_linkopt():
         "//litert:chromiumos": _EXPORT_LRT_COMMON_LINKOPTS_LINUX + [_GPU_ACCELERATOR_EXPORTED_SYMBOLS_LINKOPT_LINUX],
         "//litert:macos": [_GPU_ACCELERATOR_EXPORTED_SYMBOLS_LINKOPT_DARWIN],
         "//litert:ios": [_GPU_ACCELERATOR_EXPORTED_SYMBOLS_LINKOPT_DARWIN],
+        "//litert:windows": [],
         "//conditions:default": [],
     }) + symbol_opts()
 
@@ -298,6 +307,7 @@ def _litert_base(
                 ("//conditions:default", "//litert/build_common:linux_x86_64_grte"): _DEFAULT_LINK_OPTS,
                 "//litert:macos": [],
                 "//litert:ios": [],
+                "//litert:windows": [],
                 "//litert/build_common:linux_x86_64_ungrte": _UNGRTE_LINK_OPTS + _DEFAULT_LINK_OPTS,
             }),
         )
@@ -308,6 +318,7 @@ def _litert_base(
             linkopts = select({
                 "//litert:macos": [],
                 "//litert:ios": [],
+                "//litert:windows": [],
                 "//conditions:default": _DEFAULT_LINK_OPTS,
             }),
         )
