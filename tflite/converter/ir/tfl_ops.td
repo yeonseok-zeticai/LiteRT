@@ -1062,6 +1062,7 @@ def TFL_CumsumOp: TFL_Op<"cumsum", [
   let results = (outs TFL_TensorOf<[F32, I32, I64]>:$output);
 
   let hasOptions = 1;
+  let hasFolder = 1;
 }
 
 def TFL_DepthwiseConv2DOp :
@@ -2217,6 +2218,8 @@ def TFL_LogisticOp: TFL_Op<"logistic", [
     QuantizableResult,
     DeclareOpInterfaceMethods<TFL_ArithmeticCount>]> {
   let summary = "Logistic operator";
+
+  let hasFolder = 1;
 
   let description = [{
     Computes element-wise Sigmoid of input
