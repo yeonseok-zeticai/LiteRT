@@ -215,7 +215,19 @@ using FbOpTypes =
                        tflite::BuiltinOptions_DivOptions>,
         std::bool_constant<OpCode == kLiteRtOpCodeTflReshape>,
             FbOpTraits<tflite::ReshapeOptionsT, tflite::BuiltinOperator_RESHAPE,
-                       tflite::BuiltinOptions_ReshapeOptions>
+                       tflite::BuiltinOptions_ReshapeOptions>,
+        std::bool_constant<OpCode == kLiteRtOpCodeTflBatchMatmul>,
+            FbOpTraits<tflite::BatchMatMulOptionsT,
+                       tflite::BuiltinOperator_BATCH_MATMUL,
+                       tflite::BuiltinOptions_BatchMatMulOptions>,
+        std::bool_constant<OpCode == kLiteRtOpCodeTflFullyConnected>,
+            FbOpTraits<tflite::FullyConnectedOptionsT,
+                       tflite::BuiltinOperator_FULLY_CONNECTED,
+                       tflite::BuiltinOptions_FullyConnectedOptions>,
+        std::bool_constant<OpCode == kLiteRtOpCodeTflConcatenation>,
+            FbOpTraits<tflite::ConcatenationOptionsT,
+                       tflite::BuiltinOperator_CONCATENATION,
+                       tflite::BuiltinOptions_ConcatenationOptions>
     >;
 // clang-format on
 static_assert(FbOpTypes<kLiteRtOpCodeTflAdd>::kHasOptions);
