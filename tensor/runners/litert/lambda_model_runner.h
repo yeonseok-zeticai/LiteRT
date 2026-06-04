@@ -17,7 +17,7 @@
 #ifndef THIRD_PARTY_ODML_LITERT_TENSOR_RUNNERS_LITERT_LAMBDA_MODEL_RUNNER_H_
 #define THIRD_PARTY_ODML_LITERT_TENSOR_RUNNERS_LITERT_LAMBDA_MODEL_RUNNER_H_
 
-#include <cstdint>
+#include <cstddef>
 #include <functional>
 #include <string>
 
@@ -92,7 +92,7 @@ class LambdaModelRunner {
   }
 
   absl::Status SetInput(const std::string& name,
-                        absl::Span<const uint8_t> data) {
+                        absl::Span<const std::byte> data) {
     return runner_.SetInput(name, data);
   }
 
@@ -108,6 +108,10 @@ class LambdaModelRunner {
 
   absl::Status SetOutput(const std::string& name, const TensorHandle& tensor) {
     return runner_.SetOutput(name, tensor);
+  }
+
+  absl::Status SetOutput(const std::string& name, absl::Span<std::byte> data) {
+    return runner_.SetOutput(name, data);
   }
 
  private:
