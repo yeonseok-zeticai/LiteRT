@@ -15,23 +15,27 @@ limitations under the License.
 #ifndef TENSORFLOW_LITE_KERNELS_INTERNAL_OPTIMIZED_INTEGER_OPS_DEPTHWISE_CONV_H_
 #define TENSORFLOW_LITE_KERNELS_INTERNAL_OPTIMIZED_INTEGER_OPS_DEPTHWISE_CONV_H_
 
-#include <string.h>
-
 #include <algorithm>
+#include <cstdint>
+#include <cstring>
 #include <vector>
 
 #include "ruy/profiler/instrumentation.h"  // from @ruy
 #include "tflite/kernels/cpu_backend_context.h"
 #include "tflite/kernels/cpu_backend_threadpool.h"
 #include "tflite/kernels/internal/compatibility.h"
-#include "tflite/kernels/internal/optimized/cpu_check.h"
 #include "tflite/kernels/internal/optimized/depthwiseconv_3x3_filter_common.h"
 #include "tflite/kernels/internal/optimized/depthwiseconv_uint8_3x3_filter.h"
 #include "tflite/kernels/internal/optimized/integer_ops/depthwise_conv_3x3_filter.h"
 #include "tflite/kernels/internal/optimized/neon_check.h"
 #include "tflite/kernels/internal/optimized/optimized_ops.h"
 #include "tflite/kernels/internal/reference/depthwiseconv_uint8.h"
+#include "tflite/kernels/internal/runtime_shape.h"
 #include "tflite/kernels/internal/types.h"
+
+#ifndef TF_LITE_STATIC_MEMORY
+#include <memory>
+#endif
 
 namespace tflite {
 namespace optimized_integer_ops {
@@ -1825,12 +1829,8 @@ inline void DepthwiseConvWithRounding(
 // Jetson TX-2. This compiler does not support the offsetof() macro.
 #if defined(__aarch64__) && !defined(GOOGLE_L4T)
 #if defined(__ANDROID__) && defined(__clang__)
-  CpuFlags cpu_flags;
-  GetCpuFlags(&cpu_flags);
-  const bool has_dot_product_instructions = cpu_flags.neon_dotprod;
-
   // Dispatch to dot-product 3x3 kernels when supported.
-  if (has_dot_product_instructions) {
+  if (HasArmNeonDotprod()) {
     using optimized_ops::depthwise_conv::DotProduct3x3KernelType;
     DotProduct3x3KernelType kernel_type =
         optimized_ops::depthwise_conv::CategorizeDotProductKernel<
@@ -1898,7 +1898,8 @@ inline void DepthwiseConvImpl(
 }
 
 template <typename T, typename TS>
-struct DepthwiseConvWorkerTask : cpu_backend_threadpool::Task {
+class DepthwiseConvWorkerTask : public cpu_backend_threadpool::Task {
+ public:
   DepthwiseConvWorkerTask(const DepthwiseParams& params,
                           const int32_t* output_multiplier,
                           const int32_t* output_shift,
@@ -1908,7 +1909,7 @@ struct DepthwiseConvWorkerTask : cpu_backend_threadpool::Task {
                           const TS* bias_data, const RuntimeShape& output_shape,
                           T* output_data, int thread_start, int thread_end,
                           int thread_dim,
-                          const CpuBackendContext& cpu_backend_context_x)
+                          const CpuBackendContext& cpu_backend_context)
       : params_(params),
         output_multiplier_(output_multiplier),
         output_shift_(output_shift),
@@ -1923,13 +1924,13 @@ struct DepthwiseConvWorkerTask : cpu_backend_threadpool::Task {
         thread_start_(thread_start),
         thread_end_(thread_end),
         thread_dim_(thread_dim),
-        cpu_backend_context(cpu_backend_context_x) {}
+        cpu_backend_context_(cpu_backend_context) {}
 
   void Run() override {
     DepthwiseConvImpl(params_, output_multiplier_, output_shift_, input_shape_,
                       input_data_, filter_shape_, filter_data_, bias_shape_,
                       bias_data_, output_shape_, output_data_, thread_start_,
-                      thread_end_, thread_dim_, cpu_backend_context);
+                      thread_end_, thread_dim_, cpu_backend_context_);
   }
 
  private:
@@ -1947,7 +1948,7 @@ struct DepthwiseConvWorkerTask : cpu_backend_threadpool::Task {
   int thread_start_;
   int thread_end_;
   int thread_dim_;
-  const CpuBackendContext& cpu_backend_context;
+  const CpuBackendContext& cpu_backend_context_;
 };
 
 inline int HowManyConvThreads(const RuntimeShape& output_shape,
